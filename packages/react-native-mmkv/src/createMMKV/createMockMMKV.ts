@@ -100,9 +100,14 @@ export function createMockMMKV(
       const keys = other.getAllKeys()
       let imported = 0
       for (const key of keys) {
-        const data = other.getBuffer(key)
-        if (data != null) {
-          storage.set(key, data)
+        // `getBuffer()` alone only returns ArrayBuffer values, so the value's type has to be probed.
+        const value =
+          other.getString(key) ??
+          other.getNumber(key) ??
+          other.getBoolean(key) ??
+          other.getBuffer(key)
+        if (value != null) {
+          storage.set(key, value)
           imported++
         }
       }
